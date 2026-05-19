@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+
 var builder = WebApplication.CreateBuilder(args);
 
 var app = builder.Build();
@@ -15,6 +17,16 @@ app.MapGet("/users", () =>
 app.MapGet("/users/{id:int}", (int id) =>
 {
     var user = Database.Users.FirstOrDefault(u => u.Id == id);
+    if (user is null == true)
+    {
+        return Results.NotFound();
+    }
+    return Results.Ok(user);
+});
+
+app.MapGet("/users/{surname}", (string surname) =>
+{
+    var user = Database.Users.FirstOrDefault(u => u.Surname == surname);
     if (user is null == true)
     {
         return Results.NotFound();
@@ -44,7 +56,18 @@ app.MapPut("/users/{id:int}", (int id, User updatedUser) =>
 
     return Results.Ok(user);
 });
+app.MapGet("/users/search={name}", (string? name) =>
+{
+    if (string.IsNullOrWhiteSpace(name))
+        return Results.Ok(Database.Users);
 
+    var users = Database.Users
+        .Where(u => u.Name != null &&
+                    u.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    return Results.Ok(users);
+});
 app.MapDelete("/users/{id:int}", (int id) =>
 {
     var user = Database.Users.FirstOrDefault(user => user.Id == id);
@@ -65,6 +88,7 @@ app.MapDelete("/users", () =>
 });
 
 app.Run();
+
 
 public class User
 {
