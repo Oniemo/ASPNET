@@ -80,7 +80,6 @@ app.MapDelete("/users/{id:int}", (int id) =>
     Database.Users.Remove(user);
     return Results.NoContent();
 });
-    //fdsfsfdsfdsf
 app.MapDelete("/users", () =>
 {
     Database.Users.Clear();
