@@ -56,7 +56,7 @@ app.MapPut("/users/{id:int}", (int id, User updatedUser) =>
 
     return Results.Ok(user);
 });
-app.MapGet("/users/search={name}", (string? name) =>
+app.MapGet("/users/search?={name}", (string? name) =>
 {
     if (string.IsNullOrWhiteSpace(name))
         return Results.Ok(Database.Users);
